@@ -1,0 +1,29 @@
+{
+  "name": "classic-music-quiz-mobile",
+  "version": "1.0.0",
+  "description": "Mobile PWA version of Classical Music Phrase Quiz with written answers and FSRS spaced repetition",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test-core.mjs",
+    "prepare-audio": "node scripts/prepare-audio.mjs",
+    "generate-icons": "node scripts/generate-icons.mjs"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "ts-fsrs": "5.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

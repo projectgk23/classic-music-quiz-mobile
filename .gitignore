@@ -1,0 +1,7 @@
+node_modules/
+dist/
+scripts/tmp-audio/
+.DS_Store
+Thumbs.db
+*.log
+HANDOFF.md
