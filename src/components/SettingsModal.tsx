@@ -46,7 +46,11 @@ export const SettingsModal: React.FC<Props> = ({
   };
 
   const handleResetAll = () => {
-    if (window.confirm('全 77 曲の記憶進捗（FSRS）を未学習へリセットしますか？\nこの操作は取り消せません。')) {
+    if (
+      window.confirm(
+        '全 77 曲の記憶進捗（FSRS）を未学習へリセットしますか？\nお気に入り・メモは保持されます。この操作は取り消せません。'
+      )
+    ) {
       onResetAllProgress();
       onClose();
     }
@@ -121,7 +125,7 @@ export const SettingsModal: React.FC<Props> = ({
           <div className="field-group">
             <span className="field-label">学習データのバックアップ・引き継ぎ</span>
             <p className="muted-text" style={{ margin: '2px 0 8px', fontSize: 13 }}>
-              進捗は端末ブラウザ内に保存されます。JSON で保存・復元でき、PC 版の <code>fsrs-state.json</code> からの移行読み込みにも対応しています。
+              進捗やお気に入り・メモは端末ブラウザ内に保存されます。JSON で保存・復元でき、PC 版の <code>fsrs-state.json</code> からの移行読み込みにも対応しています。
             </p>
             <div className="backup-btn-row">
               <button type="button" className="btn-secondary btn-sm" onClick={onExportBackup}>

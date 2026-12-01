@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { openExternalLink, resolveAudioUrl } from '../services/browserStore';
 import { getGroupsForTrack } from '../shared/musicGroups';
-import { ERA_LABELS, Track } from '../shared/types';
+import { ERA_LABELS, SaveTrackNotePayload, Track } from '../shared/types';
 import { getComposerWikiUrl, getTrackWikiUrl } from '../shared/wikiLinks';
 import { BigThreePanel } from './BigThreePanel';
 import { QuizOutcome } from './QuizView';
+import { TrackNoteBox } from './TrackNoteBox';
 
 interface Props {
   outcomes: QuizOutcome[];
   allTracks: Track[];
   onPlayAgain: () => void;
   onGoHome: () => void;
+  onSaveTrackNote: (payload: SaveTrackNotePayload) => void;
 }
 
 export const SessionSummaryView: React.FC<Props> = ({
@@ -18,6 +20,7 @@ export const SessionSummaryView: React.FC<Props> = ({
   allTracks,
   onPlayAgain,
   onGoHome,
+  onSaveTrackNote,
 }) => {
   const [openKey, setOpenKey] = useState<string | null>(null);
 
@@ -87,12 +90,35 @@ export const SessionSummaryView: React.FC<Props> = ({
                           🏆 {g.name}
                         </span>
                       ))}
+                      {o.trackWithStats.memo.trim() && (
+                        <span className="pill-memo" title={o.trackWithStats.memo}>
+                          📝 メモあり
+                        </span>
+                      )}
                     </div>
                     <div className="outcome-typed">
                       入力：曲名「{o.titleInput || '—'}」／ 作曲家「{o.composerInput || '—'}」
                     </div>
+                    {o.trackWithStats.memo.trim() && !isOpen && (
+                      <div className="memo-preview-line">📝 {o.trackWithStats.memo}</div>
+                    )}
                   </div>
                   <div className="outcome-actions">
+                    <button
+                      type="button"
+                      className={`fav-icon-btn ${o.trackWithStats.favorite ? 'active' : ''}`}
+                      onClick={() =>
+                        onSaveTrackNote({
+                          trackId: t.id,
+                          favorite: !o.trackWithStats.favorite,
+                          memo: o.trackWithStats.memo,
+                        })
+                      }
+                      aria-label={o.trackWithStats.favorite ? 'お気に入りから外す' : 'お気に入りに追加'}
+                      title={o.trackWithStats.favorite ? 'お気に入りから外す' : 'お気に入りに追加'}
+                    >
+                      {o.trackWithStats.favorite ? '★' : '☆'}
+                    </button>
                     <button
                       type="button"
                       className="wiki-btn"
@@ -114,7 +140,7 @@ export const SessionSummaryView: React.FC<Props> = ({
                       className="btn-secondary btn-xs"
                       onClick={() => setOpenKey(isOpen ? null : rowKey)}
                     >
-                      {isOpen ? '閉じる' : '🎧 試聴・詳細'}
+                      {isOpen ? '閉じる' : '🎧 試聴・メモ'}
                     </button>
                   </div>
                   {isOpen && (
@@ -126,7 +152,18 @@ export const SessionSummaryView: React.FC<Props> = ({
                         style={{ width: '100%', height: 36, marginBottom: 10 }}
                       />
                       <BigThreePanel trackId={t.id} allTracks={allTracks} compact />
-                      {t.trivia && <p className="trivia-body">{t.trivia}</p>}
+                      {t.trivia && (
+                        <p className="trivia-body" style={{ marginBottom: 10 }}>
+                          {t.trivia}
+                        </p>
+                      )}
+                      <TrackNoteBox
+                        trackId={t.id}
+                        favorite={o.trackWithStats.favorite}
+                        memo={o.trackWithStats.memo}
+                        onSave={onSaveTrackNote}
+                        compact
+                      />
                     </div>
                   )}
                 </div>

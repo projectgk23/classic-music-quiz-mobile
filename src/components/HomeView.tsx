@@ -13,6 +13,8 @@ interface Props {
   onFilterChange: (f: SessionFilter) => void;
   onLengthChange: (l: SessionLength) => void;
   onStart: () => void;
+  onOpenFavorites: () => void;
+  onOpenEraGuide: () => void;
 }
 
 const LENGTH_OPTIONS: Array<{ value: SessionLength; label: string }> = [
@@ -29,6 +31,8 @@ export const HomeView: React.FC<Props> = ({
   onFilterChange,
   onLengthChange,
   onStart,
+  onOpenFavorites,
+  onOpenEraGuide,
 }) => {
   const maxDayCount = Math.max(1, ...summary.recentDays.map((d) => d.count));
 
@@ -40,6 +44,7 @@ export const HomeView: React.FC<Props> = ({
       badge: summary.dueCount > 0 ? `期限 ${summary.dueCount}` : undefined,
     },
     { id: 'all', label: '全曲ミックス', count: summary.totalTracks },
+    { id: 'favorites', label: '★ お気に入り', count: summary.favoriteCount },
     ...summary.eraSummaries.map((e) => ({
       id: e.era as SessionFilter,
       label: ERA_LABELS[e.era],
@@ -50,12 +55,32 @@ export const HomeView: React.FC<Props> = ({
 
   const selectedChip = filterChips.find((c) => c.id === filter) ?? filterChips[0];
 
+  const totalTracks = summary.totalTracks;
+  const studiedCount = Math.max(0, totalTracks - summary.newCount);
+  const learningCount = Math.max(0, studiedCount - summary.masteredCount);
+  const studiedPct = totalTracks > 0 ? Math.round((studiedCount / totalTracks) * 100) : 0;
+  const masteredPct = totalTracks > 0 ? Math.round((summary.masteredCount / totalTracks) * 100) : 0;
+  const masteredBarPct = totalTracks > 0 ? (summary.masteredCount / totalTracks) * 100 : 0;
+  const learningBarPct = totalTracks > 0 ? (learningCount / totalTracks) * 100 : 0;
+
   return (
     <div className="page-scroll">
       <div className="home-container">
         <section className="hero-card">
           <div className="hero-top">
-            <h1 className="hero-title">クラシック名曲クイズ</h1>
+            <div className="hero-header-row">
+              <h1 className="hero-title" style={{ margin: 0 }}>
+                クラシック名曲クイズ
+              </h1>
+              <button
+                type="button"
+                className="btn-secondary btn-xs"
+                onClick={onOpenFavorites}
+                title="お気に入り・メモ一覧をライブラリで開く"
+              >
+                ★ お気に入り・メモ（{summary.favoriteCount}）
+              </button>
+            </div>
             <p className="hero-subtitle">
               実演奏を聴いて<strong>曲名</strong>と<strong>作曲家</strong>を記述解答。FSRS 忘却曲線が最適なタイミングで復習を出題します。
             </p>
@@ -81,10 +106,100 @@ export const HomeView: React.FC<Props> = ({
               <div className="stat-label">今日の正答率</div>
             </div>
           </div>
+
+          <div className="overall-progress-section">
+            <div className="overall-progress-head">
+              <div className="overall-progress-title">全体の学習進捗（全 {totalTracks} 曲）</div>
+              <div className="overall-progress-numbers">
+                <span>
+                  学習済み <strong>{studiedCount}/{totalTracks}</strong>（{studiedPct}%）
+                </span>
+                <span className="muted-text">／</span>
+                <span className="progress-mastered-text">
+                  定着済み <strong>{summary.masteredCount}曲</strong>（{masteredPct}%）
+                </span>
+              </div>
+            </div>
+
+            <div className="stacked-bar stacked-bar-lg" aria-label="全体の学習進捗バー">
+              <div
+                className="stacked-seg mastered"
+                style={{ width: `${masteredBarPct}%` }}
+                title={`定着済み：${summary.masteredCount}曲`}
+              />
+              <div
+                className="stacked-seg learning"
+                style={{ width: `${learningBarPct}%` }}
+                title={`学習中：${learningCount}曲`}
+              />
+            </div>
+
+            <div className="progress-legend">
+              <span className="legend-item">
+                <span className="legend-dot mastered" />
+                定着済み {summary.masteredCount}曲
+              </span>
+              <span className="legend-item">
+                <span className="legend-dot learning" />
+                学習中 {learningCount}曲
+              </span>
+              <span className="legend-item">
+                <span className="legend-dot fresh" />
+                未学習 {summary.newCount}曲
+              </span>
+            </div>
+
+            {summary.eraSummaries.length > 0 && (
+              <div className="era-progress-grid">
+                {summary.eraSummaries.map((e) => {
+                  const eStudied = Math.max(0, e.total - e.newCount);
+                  const eLearning = Math.max(0, eStudied - e.mastered);
+                  const eStudiedPct = e.total > 0 ? Math.round((eStudied / e.total) * 100) : 0;
+                  const eMasteredW = e.total > 0 ? (e.mastered / e.total) * 100 : 0;
+                  const eLearningW = e.total > 0 ? (eLearning / e.total) * 100 : 0;
+                  return (
+                    <button
+                      key={e.era}
+                      type="button"
+                      className={`era-progress-item ${filter === e.era ? 'active' : ''}`}
+                      onClick={() => onFilterChange(e.era)}
+                      title={`${e.label}を出題カテゴリに選択`}
+                    >
+                      <div className="era-progress-top">
+                        <span className="era-progress-name">{e.label}</span>
+                        <span className="era-progress-stat">
+                          {eStudied}/{e.total}曲（{eStudiedPct}%）
+                        </span>
+                      </div>
+                      <div className="stacked-bar">
+                        <div className="stacked-seg mastered" style={{ width: `${eMasteredW}%` }} />
+                        <div className="stacked-seg learning" style={{ width: `${eLearningW}%` }} />
+                      </div>
+                      <div className="era-progress-sub">
+                        定着 {e.mastered} ・ 学習中 {eLearning} ・ 未学習 {e.newCount}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </section>
 
         <section className="panel-card">
-          <h2 className="section-title">出題カテゴリ</h2>
+          <div className="section-header-row">
+            <h2 className="section-title" style={{ margin: 0 }}>
+              出題カテゴリ
+            </h2>
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              onClick={onOpenEraGuide}
+              title="バロック・古典派・ロマン派・近現代の聴き分け方を見る"
+            >
+              📖 時代の特徴・聴き分けガイドを見る
+            </button>
+          </div>
           <div className="chip-grid">
             {filterChips.map((chip) => {
               const active = chip.id === filter;

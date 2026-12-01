@@ -1,20 +1,31 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openExternalLink, resolveAudioUrl } from '../services/browserStore';
+import { getEraGuide } from '../shared/eraGuide';
 import { gradeAnswer } from '../shared/matcher';
 import { getGroupsForTrack } from '../shared/musicGroups';
 import {
   AppConfig,
   ERA_LABELS,
+  EraId,
   FieldMatchLevel,
   FsrsOptionPreview,
   GradeResult,
   RatingValue,
+  SaveTrackNotePayload,
   Track,
   TrackWithStats,
 } from '../shared/types';
 import { getComposerWikiUrl, getTrackWikiUrl } from '../shared/wikiLinks';
+import {
+  getComposerOriginalName,
+  getComposerYoutubeSearchUrl,
+  getTrackOriginalTitle,
+  getTrackYoutubeSearchUrl,
+} from '../shared/youtubeLinks';
 import { AudioPlayer } from './AudioPlayer';
 import { BigThreePanel } from './BigThreePanel';
+import { ComposerPortrait } from './ComposerPortrait';
+import { TrackNoteBox } from './TrackNoteBox';
 
 export interface QuizOutcome {
   trackWithStats: TrackWithStats;
@@ -41,6 +52,8 @@ interface Props {
     usedHint: boolean,
     extendedAudio: boolean
   ) => void;
+  onSaveTrackNote: (payload: SaveTrackNotePayload) => void;
+  onOpenEraGuide: (highlight?: EraId | null) => void;
   onFinishEarly: () => void;
 }
 
@@ -64,6 +77,8 @@ export const QuizView: React.FC<Props> = ({
   getFsrsOptions,
   onVolumeChange,
   onSubmitRating,
+  onSaveTrackNote,
+  onOpenEraGuide,
   onFinishEarly,
 }) => {
   const { track } = item;
@@ -71,11 +86,13 @@ export const QuizView: React.FC<Props> = ({
   const [titleInput, setTitleInput] = useState('');
   const [composerInput, setComposerInput] = useState('');
   const [hintShown, setHintShown] = useState(false);
+  const [durationRevealed, setDurationRevealed] = useState(false);
   const [extraSec, setExtraSec] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [grade, setGrade] = useState<GradeResult | null>(null);
   const [options, setOptions] = useState<FsrsOptionPreview[]>([]);
   const [replaySignal, setReplaySignal] = useState(0);
+  const [pauseSignal, setPauseSignal] = useState(0);
   const [composerBlankConfirm, setComposerBlankConfirm] = useState(false);
 
   const titleRef = useRef<HTMLInputElement>(null);
@@ -90,20 +107,31 @@ export const QuizView: React.FC<Props> = ({
     [track.id]
   );
 
+  const eraGuide = useMemo(() => getEraGuide(track.era), [track.era]);
+  const originalTitle = useMemo(() => getTrackOriginalTitle(track), [track]);
+  const originalComposer = useMemo(
+    () => getComposerOriginalName(track.composerJa, track.composerAliases),
+    [track.composerAliases, track.composerJa]
+  );
+
   // Reset per question & scroll to top
   useEffect(() => {
     setTitleInput('');
     setComposerInput('');
     setHintShown(false);
+    setDurationRevealed(false);
     setExtraSec(0);
     setRevealed(false);
     setGrade(null);
     setOptions([]);
     setReplaySignal(0);
+    setPauseSignal(0);
     setComposerBlankConfirm(false);
     revealedAtRef.current = 0;
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [track.id, questionIndex]);
+
+  const usedAnyHint = hintShown || durationRevealed;
 
   const activePhraseSec =
     revealed || config.defaultPhraseSec <= 0
@@ -121,25 +149,27 @@ export const QuizView: React.FC<Props> = ({
     titleRef.current?.blur();
     composerRef.current?.blur();
     setComposerBlankConfirm(false);
-    const res = gradeAnswer(track, titleInput, composerInput, hintShown);
+    const res = gradeAnswer(track, titleInput, composerInput, usedAnyHint);
     revealedAtRef.current = Date.now();
     setGrade(res);
     setRevealed(true);
     setOptions(getFsrsOptions(track.id));
-  }, [composerInput, getFsrsOptions, hintShown, revealed, titleInput, track]);
+  }, [composerInput, getFsrsOptions, revealed, titleInput, track, usedAnyHint]);
 
   const doRate = useCallback(
     (rating: RatingValue) => {
       if (!revealed || !grade || options.length === 0) return;
-      onSubmitRating(rating, titleInput, composerInput, grade, hintShown, extraSec > 0);
+      onSubmitRating(rating, titleInput, composerInput, grade, usedAnyHint, extraSec > 0);
     },
-    [composerInput, extraSec, grade, hintShown, onSubmitRating, options.length, revealed, titleInput]
+    [composerInput, extraSec, grade, onSubmitRating, options.length, revealed, titleInput, usedAnyHint]
   );
 
-  // Desktop keyboard convenience shortcuts (harmless on mobile)
+  // Desktop keyboard convenience shortcuts (guarded against modals and text inputs)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || e.keyCode === 229) return;
+      if (document.querySelector('.modal-backdrop')) return;
+
       if (e.altKey && e.key.toLowerCase() === 'r') {
         e.preventDefault();
         setReplaySignal((n) => n + 1);
@@ -147,10 +177,15 @@ export const QuizView: React.FC<Props> = ({
       }
       if (!revealed) return;
       if (e.repeat || Date.now() - revealedAtRef.current < 450) return;
+
       const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+        return;
+      }
       if ((activeTag === 'BUTTON' || activeTag === 'A' || activeTag === 'AUDIO') && e.key === 'Enter') {
         return;
       }
+
       if (e.key === 'Enter' && grade && options.length > 0) {
         e.preventDefault();
         doRate(grade.recommendedRating);
@@ -180,6 +215,16 @@ export const QuizView: React.FC<Props> = ({
       }
       doReveal();
     }
+  };
+
+  const handleOpenTrackYoutube = () => {
+    setPauseSignal((n) => n + 1);
+    openExternalLink(getTrackYoutubeSearchUrl(track));
+  };
+
+  const handleOpenComposerYoutube = () => {
+    setPauseSignal((n) => n + 1);
+    openExternalLink(getComposerYoutubeSearchUrl(track.composerJa, track.composerAliases));
   };
 
   const statusTag = item.isNew
@@ -217,9 +262,12 @@ export const QuizView: React.FC<Props> = ({
           volume={config.volume}
           onVolumeChange={onVolumeChange}
           revealed={revealed}
+          durationRevealed={durationRevealed}
+          onRevealDuration={() => setDurationRevealed(true)}
           canExtend={canExtend}
           onExtend={() => setExtraSec((s) => s + 10)}
           replaySignal={replaySignal}
+          pauseSignal={pauseSignal}
         />
 
         {!revealed ? (
@@ -228,15 +276,27 @@ export const QuizView: React.FC<Props> = ({
               <h2 className="section-title" style={{ margin: 0 }}>
                 曲名と作曲家を入力
               </h2>
-              {!hintShown && (
+              <div className="form-header-actions">
                 <button
                   type="button"
+                  tabIndex={-1}
                   className="btn-ghost btn-sm"
-                  onClick={() => setHintShown(true)}
+                  onClick={() => onOpenEraGuide(hintShown ? track.era : null)}
+                  title="バロック・古典派・ロマン派・近現代の聴き分けガイドを見る"
                 >
-                  💡 ヒント
+                  📖 時代の特徴
                 </button>
-              )}
+                {!hintShown && (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className="btn-ghost btn-sm"
+                    onClick={() => setHintShown(true)}
+                  >
+                    💡 ヒント
+                  </button>
+                )}
+              </div>
             </div>
 
             {hintShown && (
@@ -247,6 +307,22 @@ export const QuizView: React.FC<Props> = ({
                   {track.year && <span className="badge-subtle">{track.year}</span>}
                 </div>
                 {track.hint && <p className="hint-text">{track.hint}</p>}
+                {eraGuide && (
+                  <div className="hint-era-summary">
+                    <span>
+                      <strong>{eraGuide.name}の特徴：</strong>
+                      {eraGuide.shortHint}
+                    </span>
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      className="inline-link-btn"
+                      onClick={() => onOpenEraGuide(track.era)}
+                    >
+                      詳しく見る
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -310,6 +386,20 @@ export const QuizView: React.FC<Props> = ({
                     ? '✨ 惜しい！（部分正解）'
                     : '📝 答え合わせ'}
                 </span>
+                <button
+                  type="button"
+                  className={`fav-pill-btn ${item.favorite ? 'active' : ''}`}
+                  onClick={() =>
+                    onSaveTrackNote({
+                      trackId: track.id,
+                      favorite: !item.favorite,
+                      memo: item.memo,
+                    })
+                  }
+                  title={item.favorite ? 'お気に入りから外す' : 'お気に入りに追加'}
+                >
+                  {item.favorite ? '★ お気に入り' : '☆ お気に入り'}
+                </button>
               </div>
 
               {workGroups.length > 0 && (
@@ -332,9 +422,11 @@ export const QuizView: React.FC<Props> = ({
                   </div>
                   <div className="reveal-main">{track.titleJa}</div>
                   {track.subtitleJa && <div className="reveal-sub">{track.subtitleJa}</div>}
-                  <div className="user-typed">
-                    入力：{titleInput.trim() ? titleInput : '（未入力）'}
-                  </div>
+                  {originalTitle !== track.titleJa && (
+                    <div className="reveal-orig-title" title="原題">
+                      {originalTitle}
+                    </div>
+                  )}
                   <div className="reveal-wiki-row">
                     <button
                       type="button"
@@ -343,8 +435,21 @@ export const QuizView: React.FC<Props> = ({
                         openExternalLink(getTrackWikiUrl(track.id, track.titleJa, track.composerJa))
                       }
                     >
-                      📖 曲の Wikipedia
+                      📖 曲の Wikipedia を開く
                     </button>
+                  </div>
+                  <div className="reveal-yt-row">
+                    <button
+                      type="button"
+                      className="yt-btn"
+                      onClick={handleOpenTrackYoutube}
+                      title={`YouTube で原題検索：${originalComposer} ${originalTitle}`}
+                    >
+                      ▶ 原題で YouTube 検索
+                    </button>
+                  </div>
+                  <div className="user-typed">
+                    入力：{titleInput.trim() ? titleInput : '（未入力）'}
                   </div>
                 </div>
 
@@ -355,22 +460,47 @@ export const QuizView: React.FC<Props> = ({
                       {levelBadge(grade.composerLevel).text}
                     </span>
                   </div>
-                  <div className="reveal-main">{track.composerJa}</div>
-                  <div className="reveal-sub">
-                    {ERA_LABELS[track.era]} ／ {track.instrumentation}
-                    {track.year ? ` ／ ${track.year}` : ''}
+                  <div className="composer-reveal-body">
+                    <ComposerPortrait composerJa={track.composerJa} />
+                    <div className="composer-reveal-info">
+                      <div className="reveal-main">{track.composerJa}</div>
+                      <div className="reveal-sub">
+                        {ERA_LABELS[track.era]} ／ {track.instrumentation}
+                        {track.year ? ` ／ ${track.year}` : ''}
+                      </div>
+                      <div className="reveal-wiki-row">
+                        <button
+                          type="button"
+                          className="wiki-btn"
+                          onClick={() => openExternalLink(getComposerWikiUrl(track.composerJa))}
+                        >
+                          📖 作曲家の Wikipedia
+                        </button>
+                        {eraGuide && (
+                          <button
+                            type="button"
+                            className="wiki-btn"
+                            onClick={() => onOpenEraGuide(track.era)}
+                            title={`${eraGuide.name}の特徴を見る`}
+                          >
+                            🎼 {eraGuide.name}の特徴
+                          </button>
+                        )}
+                      </div>
+                      <div className="reveal-yt-row">
+                        <button
+                          type="button"
+                          className="yt-btn"
+                          onClick={handleOpenComposerYoutube}
+                          title={`YouTube で作曲家を検索：${originalComposer}`}
+                        >
+                          ▶ YouTube で作曲家を検索
+                        </button>
+                      </div>
+                    </div>
                   </div>
                   <div className="user-typed">
                     入力：{composerInput.trim() ? composerInput : '（未入力）'}
-                  </div>
-                  <div className="reveal-wiki-row">
-                    <button
-                      type="button"
-                      className="wiki-btn"
-                      onClick={() => openExternalLink(getComposerWikiUrl(track.composerJa))}
-                    >
-                      📖 作曲家の Wikipedia
-                    </button>
                   </div>
                 </div>
               </div>
@@ -406,6 +536,13 @@ export const QuizView: React.FC<Props> = ({
                   <p className="trivia-body">{track.trivia}</p>
                 </div>
               )}
+
+              <TrackNoteBox
+                trackId={track.id}
+                favorite={item.favorite}
+                memo={item.memo}
+                onSave={onSaveTrackNote}
+              />
 
               <div className="credit-line">
                 音源：{track.credit}（{track.license}）

@@ -1,0 +1,182 @@
+{
+  "J.S.バッハ": {
+    "file": "bach.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Johann_Sebastian_Bach.jpg/330px-Johann_Sebastian_Bach.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ヴィヴァルディ": {
+    "file": "vivaldi.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Antonio_Vivaldi.jpg/330px-Antonio_Vivaldi.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "パッヘルベル": {
+    "file": "pachelbel.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Pachelbel%27s_Canon_-_Mus.MS_16481-8_Page_1.jpg/330px-Pachelbel%27s_Canon_-_Mus.MS_16481-8_Page_1.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ヘンデル": {
+    "file": "handel.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/George_Frideric_Handel_by_Balthasar_Denner.jpg/330px-George_Frideric_Handel_by_Balthasar_Denner.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ハイドン": {
+    "file": "haydn.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Haydn_portrait_by_Thomas_Hardy_%28small%29.jpg/330px-Haydn_portrait_by_Thomas_Hardy_%28small%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "モーツァルト": {
+    "file": "mozart.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Wolfgang-amadeus-mozart_1.jpg/330px-Wolfgang-amadeus-mozart_1.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ベートーヴェン": {
+    "file": "beethoven.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Joseph_Karl_Stieler%27s_Beethoven_mit_dem_Manuskript_der_Missa_solemnis.jpg/330px-Joseph_Karl_Stieler%27s_Beethoven_mit_dem_Manuskript_der_Missa_solemnis.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "シューベルト": {
+    "file": "schubert.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Franz_Schubert_by_Wilhelm_August_Rieder_1875.jpg/330px-Franz_Schubert_by_Wilhelm_August_Rieder_1875.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "メンデルスゾーン": {
+    "file": "mendelssohn.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Felix_Mendelssohn_Bartholdy_by_Eduard_Magnus_%281833%29.jpg/330px-Felix_Mendelssohn_Bartholdy_by_Eduard_Magnus_%281833%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ショパン": {
+    "file": "chopin.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Frederic_Chopin_photo.jpeg/330px-Frederic_Chopin_photo.jpeg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "リスト": {
+    "file": "liszt.png",
+    "mime": "image/png",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Franz_Liszt.png/330px-Franz_Liszt.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "パガニーニ": {
+    "file": "paganini.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/NiccoloPaganini.jpeg/330px-NiccoloPaganini.jpeg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "シューマン": {
+    "file": "schumann.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Portrait_of_Robert_Schumann.jpg/330px-Portrait_of_Robert_Schumann.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ブラームス": {
+    "file": "brahms.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/JohannesBrahms.jpg/330px-JohannesBrahms.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "チャイコフスキー": {
+    "file": "tchaikovsky.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Tchaikovsky2.jpg/330px-Tchaikovsky2.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ドヴォルザーク": {
+    "file": "dvorak.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Dvorak.jpg/330px-Dvorak.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "スメタナ": {
+    "file": "smetana.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Bedrich_Smetana.jpg/330px-Bedrich_Smetana.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ビゼー": {
+    "file": "bizet.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Georges_bizet.jpg/330px-Georges_bizet.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "グリーグ": {
+    "file": "grieg.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Edvard_Grieg_portrait_%28cropped%29.jpg/330px-Edvard_Grieg_portrait_%28cropped%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ヨハン・シュトラウス1世": {
+    "file": "strauss1.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Johann_Strauss_I_%282%29.jpg/330px-Johann_Strauss_I_%282%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ヨハン・シュトラウス2世": {
+    "file": "strauss2.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Johann_Strauss_II_1890.jpg/330px-Johann_Strauss_II_1890.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ワーグナー": {
+    "file": "wagner.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/RichardWagner.jpg/330px-RichardWagner.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "サン＝サーンス": {
+    "file": "saint-saens.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Saintsaens.jpg/330px-Saintsaens.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "オッフェンバック": {
+    "file": "offenbach.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Jacques_Offenbach_by_Nadar.jpg/330px-Jacques_Offenbach_by_Nadar.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ヴェルディ": {
+    "file": "verdi.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Giuseppi_Verdi_by_Ferdinand_Mulnier_c1870.jpg/330px-Giuseppi_Verdi_by_Ferdinand_Mulnier_c1870.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ムソルグスキー": {
+    "file": "mussorgsky.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Modest_Musorgskiy%2C_1870.jpg/330px-Modest_Musorgskiy%2C_1870.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "リムスキー＝コルサコフ": {
+    "file": "rimsky-korsakov.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Nikolay_A_Rimsky_Korsakov_1897.jpg/330px-Nikolay_A_Rimsky_Korsakov_1897.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ラフマニノフ": {
+    "file": "rachmaninoff.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Sergei_Rachmaninoff_cph.3a40575.jpg/330px-Sergei_Rachmaninoff_cph.3a40575.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "サラサーテ": {
+    "file": "sarasate.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/WP_Pablo_de_Sarasate.jpg/330px-WP_Pablo_de_Sarasate.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "マスカーニ": {
+    "file": "mascagni.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Pietro_Mascagni_1.jpg/330px-Pietro_Mascagni_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ドビュッシー": {
+    "file": "debussy.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Claude_Debussy_by_Atelier_Nadar.jpg/330px-Claude_Debussy_by_Atelier_Nadar.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "サティ": {
+    "file": "satie.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Ericsatie.jpg/330px-Ericsatie.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ラヴェル": {
+    "file": "ravel.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Maurice_Ravel_1925.jpg/330px-Maurice_Ravel_1925.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "エルガー": {
+    "file": "elgar.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Edward_Elgar.jpg/330px-Edward_Elgar.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ホルスト": {
+    "file": "holst.jpg",
+    "mime": "image/jpeg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Gustav_Holst.jpg/330px-Gustav_Holst.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+  },
+  "ガーシュウィン": {
+    "file": "gershwin.jpg",
+    "mime": "image/jpeg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/68/George_Gershwin_1937.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+  }
+}

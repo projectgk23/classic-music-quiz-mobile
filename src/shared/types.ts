@@ -1,7 +1,7 @@
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type EraId = 'baroque' | 'classical' | 'romantic' | 'modern';
 export type SessionLength = 5 | 10 | 20 | 0; // 0 = endless
-export type SessionFilter = 'all' | 'due' | EraId;
+export type SessionFilter = 'all' | 'due' | 'favorites' | EraId;
 export type RatingValue = 1 | 2 | 3 | 4; // 1=Again, 2=Hard, 3=Good, 4=Easy
 
 export interface Track {
@@ -52,6 +52,18 @@ export interface FsrsCardState {
   last_review?: string;
 }
 
+export interface TrackUserNote {
+  favorite: boolean;
+  memo: string;
+  updatedAt: string; // ISO 8601
+}
+
+export interface SaveTrackNotePayload {
+  trackId: string;
+  favorite: boolean;
+  memo: string;
+}
+
 export interface TrackWithStats {
   track: Track;
   fsrs: FsrsCardState | null;
@@ -59,6 +71,8 @@ export interface TrackWithStats {
   isNew: boolean;
   totalAttempts: number;
   perfectCount: number;
+  favorite: boolean;
+  memo: string;
 }
 
 export interface FsrsOptionPreview {
@@ -101,6 +115,7 @@ export interface DashboardSummary {
   dueCount: number;
   newCount: number;
   masteredCount: number;
+  favoriteCount: number;
   reviewedToday: number;
   dailyGoal: number;
   streakDays: number;
@@ -144,6 +159,7 @@ export interface BackupBundleV1 {
   config: AppConfig;
   fsrsStates: Record<string, FsrsCardState>;
   reviewLogs: ReviewLogEntry[];
+  trackNotes?: Record<string, TrackUserNote>;
 }
 
 export const ERA_LABELS: Record<EraId, string> = {

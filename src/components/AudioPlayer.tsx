@@ -10,9 +10,12 @@ interface Props {
   volume: number;
   onVolumeChange: (v: number) => void;
   revealed: boolean;
+  durationRevealed: boolean;
+  onRevealDuration: () => void;
   canExtend: boolean;
   onExtend?: () => void;
   replaySignal: number;
+  pauseSignal?: number;
 }
 
 const BAR_COUNT = 24;
@@ -33,9 +36,12 @@ export const AudioPlayer: React.FC<Props> = ({
   volume,
   onVolumeChange,
   revealed,
+  durationRevealed,
+  onRevealDuration,
   canExtend,
   onExtend,
   replaySignal,
+  pauseSignal = 0,
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -264,6 +270,16 @@ export const AudioPlayer: React.FC<Props> = ({
   }, [replaySignal, playFromStart]);
 
   useEffect(() => {
+    if (pauseSignal > 0) {
+      const audio = audioRef.current;
+      if (audio && !audio.paused) {
+        audio.pause();
+        setPlaying(false);
+      }
+    }
+  }, [pauseSignal]);
+
+  useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -329,11 +345,21 @@ export const AudioPlayer: React.FC<Props> = ({
   const span = Math.max(0.1, effectiveEnd - effectiveStart);
   const relPos = Math.max(0, Math.min(span, currentSec - effectiveStart));
   const pct = Math.max(0, Math.min(100, (relPos / span) * 100));
+  const showDuration = revealed || durationRevealed;
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const audio = audioRef.current;
     if (!audio) return;
     const nextTime = effectiveStart + (Number(e.target.value) / 100) * span;
+    audio.currentTime = nextTime;
+    setCurrentSec(nextTime);
+  };
+
+  const handleSkipBy = (deltaSec: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const upperBound = Math.max(effectiveStart, effectiveEnd - 0.5);
+    const nextTime = Math.max(effectiveStart, Math.min(upperBound, audio.currentTime + deltaSec));
     audio.currentTime = nextTime;
     setCurrentSec(nextTime);
   };
@@ -356,17 +382,44 @@ export const AudioPlayer: React.FC<Props> = ({
           <canvas ref={canvasRef} className="viz-canvas" />
           <div className="seek-row">
             <span className="time-label">{formatTime(relPos)}</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={0.5}
-              value={pct}
-              onChange={handleSeek}
-              className="seek-slider"
-              aria-label="再生位置"
-            />
-            <span className="time-label">{formatTime(span)}</span>
+            {showDuration ? (
+              <>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={0.5}
+                  value={pct}
+                  onChange={handleSeek}
+                  className="seek-slider"
+                  aria-label="再生位置"
+                />
+                <span
+                  className={`time-label time-total ${!revealed && durationRevealed ? 'hint-revealed' : ''}`}
+                  title={!revealed && durationRevealed ? 'ヒントとして全体の長さを表示中' : '全体の長さ'}
+                >
+                  {formatTime(span)}
+                </span>
+              </>
+            ) : (
+              <>
+                <div
+                  className={`hidden-seek-track ${playing ? 'playing' : ''}`}
+                  title="残り時間から曲を推測しないよう、全体の長さとシーク位置を非表示にしています"
+                >
+                  <div className="hidden-seek-bar" />
+                </div>
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  className="duration-hint-btn"
+                  onClick={onRevealDuration}
+                  title="ヒント：タップすると全体の秒数とシークバーを表示します"
+                >
+                  👁 ??:??
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -386,6 +439,28 @@ export const AudioPlayer: React.FC<Props> = ({
           >
             ↺ 最初から
           </button>
+          {!showDuration && (
+            <>
+              <button
+                type="button"
+                tabIndex={-1}
+                className="btn-secondary btn-sm"
+                onClick={() => handleSkipBy(-10)}
+                title="10秒戻る"
+              >
+                −10秒
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                className="btn-secondary btn-sm"
+                onClick={() => handleSkipBy(10)}
+                title="10秒進める"
+              >
+                ＋10秒
+              </button>
+            </>
+          )}
           {!revealed && canExtend && onExtend && (
             <button type="button" className="btn-secondary btn-sm" onClick={onExtend}>
               ＋10秒延長
@@ -395,7 +470,9 @@ export const AudioPlayer: React.FC<Props> = ({
             {loading && playing
               ? '読込中…'
               : phraseLimitSec === null
-              ? 'フル再生'
+              ? showDuration
+                ? 'フル再生'
+                : 'フル再生（秒数非表示）'
               : `${phraseLimitSec}秒制限`}
           </span>
         </div>

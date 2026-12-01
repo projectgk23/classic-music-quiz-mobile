@@ -21,10 +21,12 @@ import {
   RateResponse,
   RatingValue,
   ReviewLogEntry,
+  SaveTrackNotePayload,
   SessionFilter,
   SessionLength,
   ThemePreference,
   Track,
+  TrackUserNote,
   TrackWithStats,
 } from '../shared/types';
 
@@ -38,6 +40,7 @@ const STORAGE_KEYS = {
   config: 'cmq_mobile_config_v1',
   fsrs: 'cmq_mobile_fsrs_state_v1',
   logs: 'cmq_mobile_review_log_v1',
+  notes: 'cmq_mobile_track_notes_v1',
 } as const;
 
 export const DEFAULT_CONFIG: AppConfig = {
@@ -135,6 +138,19 @@ function isValidFsrsCard(obj: unknown): obj is FsrsCardState {
   );
 }
 
+function sanitizeTrackNote(obj: unknown): TrackUserNote | null {
+  if (!obj || typeof obj !== 'object') return null;
+  const n = obj as Record<string, unknown>;
+  const favorite = Boolean(n.favorite);
+  const memo = typeof n.memo === 'string' ? n.memo.replace(/\r\n/g, '\n') : '';
+  if (!favorite && memo.trim().length === 0) return null;
+  const updatedAt =
+    typeof n.updatedAt === 'string' && !Number.isNaN(Date.parse(n.updatedAt))
+      ? n.updatedAt
+      : new Date().toISOString();
+  return { favorite, memo, updatedAt };
+}
+
 function sanitizeConfig(raw: Partial<AppConfig> | null | undefined): AppConfig {
   const theme: ThemePreference =
     raw?.theme === 'light' || raw?.theme === 'dark' || raw?.theme === 'system'
@@ -188,6 +204,7 @@ export class BrowserQuizStore {
   private config: AppConfig = { ...DEFAULT_CONFIG };
   private states: Record<string, FsrsCardState> = {};
   private logs: ReviewLogEntry[] = [];
+  private notes: Record<string, TrackUserNote> = {};
 
   constructor(storage: StorageLike, tracks: Track[] = catalogData as Track[]) {
     this.storage = storage;
@@ -240,6 +257,26 @@ export class BrowserQuizStore {
         this.logs = [];
       }
     }
+
+    const rawNotes = this.storage.getItem(STORAGE_KEYS.notes);
+    if (rawNotes) {
+      try {
+        const parsed = JSON.parse(rawNotes) as Record<string, unknown>;
+        const clean: Record<string, TrackUserNote> = {};
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          for (const [k, v] of Object.entries(parsed)) {
+            const sanitized = sanitizeTrackNote(v);
+            if (sanitized) {
+              clean[k] = sanitized;
+            }
+          }
+        }
+        this.notes = clean;
+      } catch (err) {
+        console.warn('Failed to parse stored track notes:', err);
+        this.notes = {};
+      }
+    }
   }
 
   private persistConfig(): void {
@@ -255,6 +292,10 @@ export class BrowserQuizStore {
     const trimmed = this.logs.length > 5000 ? this.logs.slice(-5000) : this.logs;
     this.logs = trimmed;
     this.storage.setItem(STORAGE_KEYS.logs, JSON.stringify(this.logs));
+  }
+
+  private persistNotes(): void {
+    this.storage.setItem(STORAGE_KEYS.notes, JSON.stringify(this.notes));
   }
 
   getTracks(): Track[] {
@@ -369,6 +410,41 @@ export class BrowserQuizStore {
     };
   }
 
+  getTrackNote(trackId: string): TrackUserNote | null {
+    return this.notes[trackId] ?? null;
+  }
+
+  saveTrackNote(
+    payload: SaveTrackNotePayload,
+    now = new Date()
+  ): {
+    summary: DashboardSummary;
+    tracks: TrackWithStats[];
+    updatedTrack: TrackWithStats | null;
+  } {
+    const normalizedMemo = payload.memo.replace(/\r\n/g, '\n');
+    const favorite = Boolean(payload.favorite);
+    if (!favorite && normalizedMemo.trim().length === 0) {
+      if (this.notes[payload.trackId]) {
+        delete this.notes[payload.trackId];
+      }
+    } else {
+      this.notes[payload.trackId] = {
+        favorite,
+        memo: normalizedMemo,
+        updatedAt: now.toISOString(),
+      };
+    }
+    this.persistNotes();
+    const tracks = this.buildTracksWithStats(now);
+    const updatedTrack = tracks.find((t) => t.track.id === payload.trackId) ?? null;
+    return {
+      summary: this.buildDashboardSummary(now),
+      tracks,
+      updatedTrack,
+    };
+  }
+
   buildTracksWithStats(now = new Date()): TrackWithStats[] {
     const nowMs = now.getTime();
     const attemptsMap = new Map<string, { total: number; perfect: number }>();
@@ -386,6 +462,7 @@ export class BrowserQuizStore {
       const isNew = !state || state.reps === 0;
       const isDue = !isNew && Date.parse(state.due) <= nowMs;
       const counts = attemptsMap.get(track.id) ?? { total: 0, perfect: 0 };
+      const note = this.notes[track.id];
       return {
         track,
         fsrs: state,
@@ -393,6 +470,8 @@ export class BrowserQuizStore {
         isNew,
         totalAttempts: counts.total,
         perfectCount: counts.perfect,
+        favorite: Boolean(note?.favorite),
+        memo: note?.memo ?? '',
       };
     });
   }
@@ -452,6 +531,7 @@ export class BrowserQuizStore {
       dueCount: items.filter((i) => i.isDue).length,
       newCount: items.filter((i) => i.isNew).length,
       masteredCount: items.filter((i) => !i.isNew && i.fsrs && i.fsrs.stability >= 7).length,
+      favoriteCount: items.filter((i) => i.favorite).length,
       reviewedToday: todayStats.count,
       dailyGoal: this.config.dailyGoal,
       streakDays,
@@ -470,6 +550,8 @@ export class BrowserQuizStore {
       if (dueOrNew.length > 0) {
         items = dueOrNew;
       }
+    } else if (filter === 'favorites') {
+      items = items.filter((i) => i.favorite);
     } else if (filter !== 'all') {
       items = items.filter((i) => i.track.era === filter);
     }
@@ -497,6 +579,7 @@ export class BrowserQuizStore {
       config: this.getConfig(),
       fsrsStates: { ...this.states },
       reviewLogs: [...this.logs],
+      trackNotes: { ...this.notes },
     };
   }
 
@@ -506,6 +589,7 @@ export class BrowserQuizStore {
   importBackup(jsonText: string): {
     importedCards: number;
     importedLogs: number;
+    importedNotes: number;
     config: AppConfig;
     effectiveTheme: 'light' | 'dark';
     summary: DashboardSummary;
@@ -525,6 +609,7 @@ export class BrowserQuizStore {
     const obj = parsed as Record<string, unknown>;
     let importedCards = 0;
     let importedLogs = 0;
+    let importedNotes = 0;
 
     // Case 1: Mobile BackupBundleV1
     if (obj.version === 1 && obj.fsrsStates && typeof obj.fsrsStates === 'object') {
@@ -551,6 +636,19 @@ export class BrowserQuizStore {
         this.persistLogs();
       }
 
+      if (obj.trackNotes && typeof obj.trackNotes === 'object' && !Array.isArray(obj.trackNotes)) {
+        const nextNotes: Record<string, TrackUserNote> = {};
+        for (const [trackId, rawNote] of Object.entries(obj.trackNotes as Record<string, unknown>)) {
+          const sanitized = sanitizeTrackNote(rawNote);
+          if (sanitized) {
+            nextNotes[trackId] = sanitized;
+            importedNotes++;
+          }
+        }
+        this.notes = nextNotes;
+        this.persistNotes();
+      }
+
       if (obj.config && typeof obj.config === 'object') {
         this.config = sanitizeConfig(obj.config as Partial<AppConfig>);
         this.persistConfig();
@@ -574,6 +672,7 @@ export class BrowserQuizStore {
     return {
       importedCards,
       importedLogs,
+      importedNotes,
       config: this.getConfig(),
       effectiveTheme: resolveEffectiveTheme(this.config.theme),
       summary: this.buildDashboardSummary(),

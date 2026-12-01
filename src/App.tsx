@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { EraGuideModal } from './components/EraGuideModal';
 import { HomeView } from './components/HomeView';
 import { LibraryView } from './components/LibraryView';
 import { QuizOutcome, QuizView } from './components/QuizView';
@@ -8,8 +9,10 @@ import { getQuizStore, resolveEffectiveTheme, toLocalDateKey } from './services/
 import {
   AppConfig,
   DashboardSummary,
+  EraId,
   GradeResult,
   RatingValue,
+  SaveTrackNotePayload,
   SessionFilter,
   SessionLength,
   TrackWithStats,
@@ -35,9 +38,22 @@ export const App: React.FC = () => {
   const [outcomes, setOutcomes] = useState<QuizOutcome[]>([]);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [eraGuideOpen, setEraGuideOpen] = useState(false);
+  const [eraGuideHighlight, setEraGuideHighlight] = useState<EraId | null>(null);
+  const [libraryFavOnly, setLibraryFavOnly] = useState(false);
   const [toast, setToast] = useState<string>('');
 
   const allTracks = useMemo(() => store.getTracks(), [store]);
+
+  const openEraGuide = useCallback((highlight: EraId | null = null) => {
+    setEraGuideHighlight(highlight);
+    setEraGuideOpen(true);
+  }, []);
+
+  const openLibrary = useCallback((favoritesOnly = false) => {
+    setLibraryFavOnly(favoritesOnly);
+    setView('library');
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -187,11 +203,10 @@ export const App: React.FC = () => {
     setTheme(res.effectiveTheme);
     setSummary(res.summary);
     setTracks(res.tracks);
-    showToast(
-      `学習データを復元しました（FSRS ${res.importedCards}曲${
-        res.importedLogs > 0 ? ` / 履歴 ${res.importedLogs}件` : ''
-      }）`
-    );
+    const parts = [`FSRS ${res.importedCards}曲`];
+    if (res.importedLogs > 0) parts.push(`履歴 ${res.importedLogs}件`);
+    if (res.importedNotes > 0) parts.push(`お気に入り・メモ ${res.importedNotes}件`);
+    showToast(`学習データを復元しました（${parts.join(' / ')}）`);
   };
 
   const handleResetTrackProgress = (trackId: string) => {
@@ -207,6 +222,28 @@ export const App: React.FC = () => {
     setTracks(res.tracks);
     showToast('全曲の記憶進捗をリセットしました');
   };
+
+  const handleSaveTrackNote = useCallback(
+    (payload: SaveTrackNotePayload) => {
+      const res = store.saveTrackNote(payload);
+      setSummary(res.summary);
+      setTracks(res.tracks);
+      const updated = res.updatedTrack;
+      if (updated) {
+        setQueue((prev) =>
+          prev.map((item) => (item.track.id === updated.track.id ? updated : item))
+        );
+        setOutcomes((prev) =>
+          prev.map((o) =>
+            o.trackWithStats.track.id === updated.track.id
+              ? { ...o, trackWithStats: updated }
+              : o
+          )
+        );
+      }
+    },
+    [store]
+  );
 
   const pct = Math.min(
     100,
@@ -246,6 +283,16 @@ export const App: React.FC = () => {
         <div className="topbar-right">
           <button
             type="button"
+            className="btn-ghost btn-xs topbar-guide-btn"
+            onClick={() => openEraGuide(null)}
+            aria-label="時代ガイド"
+            title="バロック・古典派・ロマン派・近現代の聴き分けガイド"
+          >
+            <span>📖</span>
+            <span className="topbar-guide-label">時代ガイド</span>
+          </button>
+          <button
+            type="button"
             className="icon-btn"
             onClick={handleToggleTheme}
             aria-label="テーマ切替"
@@ -274,6 +321,8 @@ export const App: React.FC = () => {
             onFilterChange={setFilter}
             onLengthChange={setLength}
             onStart={handleStartSession}
+            onOpenFavorites={() => openLibrary(true)}
+            onOpenEraGuide={() => openEraGuide(null)}
           />
         )}
 
@@ -287,6 +336,8 @@ export const App: React.FC = () => {
             getFsrsOptions={(id) => store.getFsrsOptions(id)}
             onVolumeChange={handleVolumeChange}
             onSubmitRating={handleSubmitRating}
+            onSaveTrackNote={handleSaveTrackNote}
+            onOpenEraGuide={openEraGuide}
             onFinishEarly={handleFinishEarly}
           />
         )}
@@ -297,11 +348,17 @@ export const App: React.FC = () => {
             allTracks={allTracks}
             onPlayAgain={handleStartSession}
             onGoHome={() => setView('home')}
+            onSaveTrackNote={handleSaveTrackNote}
           />
         )}
 
         {view === 'library' && (
-          <LibraryView tracks={tracks} onResetTrackProgress={handleResetTrackProgress} />
+          <LibraryView
+            tracks={tracks}
+            initialFavoritesOnly={libraryFavOnly}
+            onResetTrackProgress={handleResetTrackProgress}
+            onSaveTrackNote={handleSaveTrackNote}
+          />
         )}
       </main>
 
@@ -318,7 +375,7 @@ export const App: React.FC = () => {
           <button
             type="button"
             className={`bottom-nav-btn ${view === 'library' ? 'active' : ''}`}
-            onClick={() => setView('library')}
+            onClick={() => openLibrary(false)}
           >
             <span className="nav-ico">🎼</span>
             <span className="nav-lbl">ライブラリ</span>
@@ -335,6 +392,13 @@ export const App: React.FC = () => {
       )}
 
       {toast && <div className="toast-banner">{toast}</div>}
+
+      {eraGuideOpen && (
+        <EraGuideModal
+          highlightEra={eraGuideHighlight}
+          onClose={() => setEraGuideOpen(false)}
+        />
+      )}
 
       {settingsOpen && (
         <SettingsModal
